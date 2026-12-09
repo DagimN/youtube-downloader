@@ -3,17 +3,14 @@ import yt_dlp
 from rich.console import Console
 from rich.progress import (
     BarColumn,
-    DownloadColumn,
     Progress,
     SpinnerColumn,
     TaskProgressColumn,
     TextColumn,
-    TimeRemainingColumn,
-    TransferSpeedColumn,
 )
+import storage
 
 console = Console()
-
 
 class SilentLogger:
     def debug(self, msg: str) -> None:
@@ -113,6 +110,7 @@ def download_batch(urls: list[str], media_type: str, output_format: str, output_
                 if is_already_downloaded(url, output_dir, output_format):
                     progress.console.print(f"[dim]Skipped (already exists): {url}[/dim]")
                     progress.update(task_id, advance=1)
+                    storage.record_history(url, media_type, output_format, "skipped")
                     continue
 
                 def on_progress(d: dict) -> None:
@@ -130,11 +128,14 @@ def download_batch(urls: list[str], media_type: str, output_format: str, output_
                     ydl.download([url])
 
                 progress.update(task_id, advance=1)
+                storage.record_history(url, media_type, output_format, "success")
 
             except yt_dlp.utils.DownloadError as err:
                 progress.console.print(f"[red]Failed [{index}/{len(urls)}]: {url}[/red]")
                 errors.append((url, str(err)))
                 progress.update(task_id, advance=1)
+                
+                storage.record_history(url, media_type, output_format, "failed")
 
         progress.update(task_id, description="[green]Batch complete", speed="")
 
