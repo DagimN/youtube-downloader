@@ -89,6 +89,7 @@ def format_speed(speed: float | None) -> str:
 
 
 def download_batch(urls: list[str], media_type: str, output_format: str, output_dir: Path) -> None:
+    output_dir.mkdir(parents=True, exist_ok=True)
     errors: list[tuple[str, str]] = []
 
     progress = Progress(
