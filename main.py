@@ -1,8 +1,10 @@
 from pathlib import Path
 from downloader import download_batch
-from utils import delete_flow, list_menu_flow, prompt_save_urls, select_urls_flow, print_saved_table, history_menu_flow, toggle_favorite_flow
+from menu_flow import delete_flow, history_menu_flow, list_menu_flow, prompt_save_urls, select_urls_flow, toggle_favorite_flow
 import storage
 from rich.console import Console
+
+from table_utils import print_saved_table
 
 console = Console()
 
